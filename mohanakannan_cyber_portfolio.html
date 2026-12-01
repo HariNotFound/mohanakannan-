@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohanakannan V.S. | Cybersecurity Portfolio</title>
+    <style>
+        /* =========================================
+           1. GLOBAL & HACKER THEME STYLING (CSS)
+           ========================================= */
+        :root {
+            --bg-color: #050805;
+            --terminal-bg: rgba(10, 20, 12, 0.85);
+            --neon-green: #00ff41;
+            --dark-green: #003b00;
+            --cyan-accent: #00f3ff;
+            --alert-red: #ff003c;
+            --text-main: #d0f0d0;
+            --border-glow: 0 0 12px rgba(0, 255, 65, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Matrix Falling Code Canvas */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.22;
+        }
+
+        /* =========================================
+           2. MOVIE-STYLE HACKER ENTRY OVERLAY
+           ========================================= */
+        #hacker-entry {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #hacker-entry.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .boot-box {
+            width: 100%;
+            max-width: 720px;
+            border: 1px solid var(--neon-green);
+            background: #020502;
+            padding: 25px;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.35);
+        }
+
+        .boot-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--dark-green);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: var(--cyan-accent);
+            font-size: 0.9rem;
+        }
+
+        #boot-logs {
+            height: 240px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            color: var(--neon-green);
+            margin-bottom: 15px;
+        }
+
+        .log-line { margin-bottom: 6px; }
+        .log-warn { color: #ffcc00; }
+        .log-err { color: var(--alert-red); }
+        .log-info { color: var(--cyan-accent); }
+
+        .progress-container {
+            width: 100%;
+            height: 18px;
+            border: 1px solid var(--neon-green);
+            background: #001a00;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            transition: width 0.15s linear;
+        }
+
+        #enter-btn {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            color: var(--neon-green);
+            border: 2px solid var(--neon-green);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        #enter-btn:hover {
+            background: var(--neon-green);
+            color: #000;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 5px var(--neon-green); }
+            50% { box-shadow: 0 0 20px var(--neon-green); }
+            100% { box-shadow: 0 0 5px var(--neon-green); }
+        }
+
+        /* =========================================
+           3. MAIN PORTFOLIO LAYOUT
+           ========================================= */
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Top Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--neon-green);
+            background: var(--terminal-bg);
+            padding: 12px 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--border-glow);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            color: var(--neon-green);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--cyan-accent);
+            text-shadow: 0 0 8px var(--cyan-accent);
+        }
+
+        /* Hero Terminal Window */
+        .terminal-window {
+            border: 1px solid var(--neon-green);
+            background: var(--terminal-bg);
+            border-radius: 6px;
+            margin-bottom: 35px;
+            box-shadow: var(--border-glow);
+            overflow: hidden;
+        }
+
+        .terminal-titlebar {
+            background: #0d1f0d;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--neon-green);
+        }
+
+        .dots span {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 25px;
+        }
+
+        /* Glitch Effect for Name */
+        .glitch-name {
+            font-size: 2.3rem;
+            color: var(--neon-green);
+            text-shadow: 2px 0 var(--alert-red), -2px 0 var(--cyan-accent);
+            margin: 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--cyan-accent);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            border: 1px solid var(--cyan-accent);
+            color: var(--cyan-accent);
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            background: rgba(0, 243, 255, 0.08);
+        }
+
+        /* Section Titles */
+        .section-heading {
+            color: var(--neon-green);
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            border-left: 4px solid var(--cyan-accent);
+            padding-left: 12px;
+        }
+
+        /* Grid Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .cyber-card {
+            border: 1px solid var(--dark-green);
+            background: var(--terminal-bg);
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .cyber-card:hover {
+            border-color: var(--neon-green);
+            transform: translateY(-4px);
+            box-shadow: var(--border-glow);
+        }
+
+        .cyber-card h3 {
+            color: var(--cyan-accent);
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+        }
+
+        /* Skill Bars */
+        .skill-item { margin-bottom: 14px; }
+        .skill-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .skill-bar {
+            width: 100%;
+            height: 8px;
+            background: #001a00;
+            border: 1px solid var(--dark-green);
+        }
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--cyan-accent));
+        }
+
+        /* Interactive Terminal Command Input */
+        .cmd-input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+            border-top: 1px dashed var(--dark-green);
+            padding-top: 12px;
+        }
+
+        .cmd-prompt {
+            color: var(--neon-green);
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        #cmd-input {
+            background: transparent;
+            border: none;
+            color: var(--cyan-accent);
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+        }
+
+        #cmd-output {
+            margin-top: 10px;
+            color: #a8ffa8;
+            font-size: 0.92rem;
+        }
+
+        /* Social Links (LinkedIn & Facebook) */
+        .social-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border: 1px solid var(--neon-green);
+            background: rgba(0, 255, 65, 0.06);
+            color: var(--neon-green);
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .social-btn.fb {
+            border-color: var(--cyan-accent);
+            color: var(--cyan-accent);
+            background: rgba(0, 243, 255, 0.06);
+        }
+
+        .social-btn:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        .social-btn.fb:hover {
+            background: var(--cyan-accent);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan-accent);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--dark-green);
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #77aa77;
+        }
+
+        @media (max-width: 600px) {
+            .glitch-name { font-size: 1.6rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Matrix Rain Effect -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- =========================================
+         MOVIE-STYLE HACKER ENTRY SCREEN
+         ========================================= -->
+    <div id="hacker-entry">
+        <div class="boot-box">
+            <div class="boot-header">
+                <span>SEC-OS v2.6 // KERNEL BOOT</span>
+                <span>STATUS: ENCRYPTED</span>
+            </div>
+            <div id="boot-logs"></div>
+            <div class="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            <button id="enter-btn" onclick="enterSystem()">[ ACCESS GRANTED — ENTER PORTFOLIO ]</button>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MAIN PORTFOLIO CONTENT
+         ========================================= -->
+    <div class="container">
+        <nav>
+            <div class="logo">root@mohanakannan:~#</div>
+            <div class="nav-links">
+                <a href="#about">./about</a>
+                <a href="#skills">./skills</a>
+                <a href="#projects">./projects</a>
+                <a href="#connect">./connect</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="about" class="terminal-window">
+            <div class="terminal-titlebar">
+                <div class="dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                </div>
+                <span style="font-size: 0.85rem; color: #88cc88;">bash — 80x24</span>
+            </div>
+            <div class="terminal-body">
+                <p style="color: var(--neon-green);">$ whoami</p>
+                <h1 class="glitch-name">MOHANAKANNAN V.S.</h1>
+                <p class="subtitle" id="typing-role"></p>
+                <p style="margin-bottom: 18px;">
+                    2nd Year B.E. / B.Tech Cybersecurity Student at <strong>Sri Sairam Engineering College (Sairam College)</strong>. 
+                    Passionate about Ethical Hacking, Network Defense, IoT Security, and Penetration Testing. 
+                    Always exploring vulnerabilities to build a safer digital world.
+                </p>
+                <div>
+                    <span class="badge">[+] Sairam College — 2nd Year</span>
+                    <span class="badge">[+] Cybersecurity Specialist</span>
+                    <span class="badge">[+] Ethical Hacker</span>
+                    <span class="badge">[+] CTF Player</span>
+                </div>
+
+                <!-- Interactive Mini Terminal -->
+                <div class="cmd-input-line">
+                    <span class="cmd-prompt">guest@sairam-sec:~$</span>
+                    <input type="text" id="cmd-input" placeholder="Type 'help', 'college', 'skills', or 'social' and press Enter..." autocomplete="off">
+                </div>
+                <div id="cmd-output"></div>
+            </div>
+        </section>
+
+        <!-- Skills & Domains -->
+        <h2 id="skills" class="section-heading">01 // CYBERSECURITY ARSENAL</h2>
+        <div class="grid-2">
+            <div class="cyber-card">
+                <h3>&gt;_ Offensive & Defensive Security</h3>
+                <div class="skill-item">
+                    <div class="skill-label"><span>Network Security & Packet Analysis</span><span>85%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-label"><span>Linux Administration & Bash</span><span>80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 80%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-label"><span>Web App Pentesting (OWASP Top 10)</span><span>75%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 75%;"></div></div>
+                </div>
+            </div>
+
+            <div class="cyber-card">
+                <h3>&gt;_ Programming & Tools</h3>
+                <div class="skill-item">
+                    <div class="skill-label"><span>Python for Security Automation</span><span>85%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-label"><span>Wireshark / Nmap / Burp Suite</span><span>80%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 80%;"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-label"><span>HTML / CSS / JS & API Security</span><span>78%</span></div>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 78%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <h2 id="projects" class="section-heading">02 // DEPLOYED OPERATIONS</h2>
+        <div class="grid-2">
+            <div class="cyber-card">
+                <h3>[01] PumpGuard AI — IoT Predictive Security</h3>
+                <p style="font-size: 0.92rem; margin-bottom: 10px;">
+                    ESP32-based real-time hardware monitoring & anomaly detection system using current, vibration, and thermal sensors with ML classification.
+                </p>
+                <span class="badge">ESP32</span>
+                <span class="badge">IoT Security</span>
+                <span class="badge">Machine Learning</span>
+            </div>
+
+            <div class="cyber-card">
+                <h3>[02] Network Recon & Port Scanner</h3>
+                <p style="font-size: 0.92rem; margin-bottom: 10px;">
+                    Custom Python-based multi-threaded network scanner that identifies open ports, active services, and basic banner vulnerabilities.
+                </p>
+                <span class="badge">Python</span>
+                <span class="badge">Sockets</span>
+                <span class="badge">InfoSec</span>
+            </div>
+        </div>
+
+        <!-- Social Media Links (Replace # with your actual profile URLs) -->
+        <h2 id="connect" class="section-heading">03 // ESTABLISH ENCRYPTED UPLINK</h2>
+        <div class="cyber-card">
+            <p style="margin-bottom: 15px;">Connect with me directly via official networks:</p>
+            <div class="social-grid">
+                <!-- LINKEDIN LINK: Replace href URL below with your LinkedIn Profile URL -->
+                <a href="https://www.linkedin.com/in/YOUR-LINKEDIN-ID" target="_blank" class="social-btn">
+                    [in] LINKEDIN PROFILE
+                </a>
+
+                <!-- FACEBOOK LINK: Replace href URL below with your Facebook Profile URL -->
+                <a href="https://www.facebook.com/YOUR-FACEBOOK-ID" target="_blank" class="social-btn fb">
+                    [fb] FACEBOOK PROFILE
+                </a>
+            </div>
+            <p style="font-size: 0.8rem; color: #88aa88; margin-top: 12px;">
+                * Note: Edit the <code>href</code> links in the HTML code to add your exact LinkedIn & Facebook URLs.
+            </p>
+        </div>
+
+        <footer>
+            <p>[ SYSTEM SECURED ] &copy; 2026 Mohanakannan V.S. | Sairam College Cybersecurity</p>
+        </footer>
+    </div>
+
+    <!-- =========================================
+         4. JAVASCRIPT (BOOT SEQUENCE + MATRIX + TERMINAL)
+         ========================================= -->
+    <script>
+        /* --- A. MOVIE-STYLE HACKER ENTRY SEQUENCE --- */
+        const bootMessages = [
+            { text: "[OK] Initializing Sairam Cyber Defense Kernel...", type: "" },
+            { text: "[INFO] Target Node: MOHANAKANNAN_PORTFOLIO_V2", type: "log-info" },
+            { text: "[WARN] Firewall detected. Attempting handshake bypass...", type: "log-warn" },
+            { text: "[OK] Exploiting port 443... RSA-4096 key verified.", type: "" },
+            { text: "[INFO] Loading Cybersecurity Modules & Threat Intelligence...", type: "log-info" },
+            { text: "[OK] Decrypting user profile: 2nd Year Cyber Security Student.", type: "" },
+            { text: "[SUCCESS] Identity Confirmed: MOHANAKANNAN. Access Ready.", type: "log-info" }
+        ];
+
+        const logsContainer = document.getElementById("boot-logs");
+        const progressBar = document.getElementById("progress-bar");
+        const enterBtn = document.getElementById("enter-btn");
+        let step = 0;
+
+        function runBootSequence() {
+            if (step < bootMessages.length) {
+                const p = document.createElement("div");
+                p.className = "log-line " + bootMessages[step].type;
+                p.textContent = "> " + bootMessages[step].text;
+                logsContainer.appendChild(p);
+                logsContainer.scrollTop = logsContainer.scrollHeight;
+
+                step++;
+                const percent = Math.round((step / bootMessages.length) * 100);
+                progressBar.style.width = percent + "%";
+
+                setTimeout(runBootSequence, 380);
+            } else {
+                enterBtn.style.display = "block";
+            }
+        }
+
+        function enterSystem() {
+            document.getElementById("hacker-entry").classList.add("hidden");
+            startRoleTyping();
+        }
+
+        // Start boot animation on load
+        window.onload = runBootSequence;
+
+        /* --- B. TYPING SUBTITLE EFFECT --- */
+        const roleText = ">> 2nd Year Cybersecurity Student @ Sairam College | Ethical Hacker";
+        let charIndex = 0;
+        function startRoleTyping() {
+            const roleEl = document.getElementById("typing-role");
+            if (charIndex < roleText.length) {
+                roleEl.textContent += roleText.charAt(charIndex);
+                charIndex++;
+                setTimeout(startRoleTyping, 40);
+            }
+        }
+
+        /* --- C. INTERACTIVE TERMINAL COMMANDS --- */
+        const cmdInput = document.getElementById("cmd-input");
+        const cmdOutput = document.getElementById("cmd-output");
+
+        cmdInput.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                const val = cmdInput.value.trim().toLowerCase();
+                let response = "";
+                if (val === "help") {
+                    response = "Available commands: about, college, skills, social, clear";
+                } else if (val === "about") {
+                    response = "Name: Mohanakannan V.S. | Domain: Cybersecurity & Ethical Hacking.";
+                } else if (val === "college") {
+                    response = "Institution: Sairam College | Year: 2nd Year Cybersecurity.";
+                } else if (val === "skills") {
+                    response = "Skills: Network Security, Python, Linux, Wireshark, Nmap, Web Pentesting.";
+                } else if (val === "social") {
+                    response = "Scroll down to #connect to open LinkedIn and Facebook profiles.";
+                } else if (val === "clear") {
+                    cmdOutput.innerHTML = "";
+                    cmdInput.value = "";
+                    return;
+                } else {
+                    response = `Command not found: '${val}'. Type 'help' for valid commands.`;
+                }
+                cmdOutput.innerHTML = `<span style="color:#00f3ff;">&gt; ${response}</span>`;
+                cmdInput.value = "";
+            }
+        });
+
+        /* --- D. MATRIX FALLING CODE BACKGROUND --- */
+        const canvas = document.getElementById("matrix-canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(5, 8, 5, 0.08)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 45);
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
